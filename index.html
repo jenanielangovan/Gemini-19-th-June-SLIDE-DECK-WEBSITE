@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battle of Bands | Campus Chaos</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Space Grotesk (futuristic) & Inter (UI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            black: '#030008',
+                            dark: '#0f081d',
+                            pink: '#ff007f',
+                            cyan: '#00f3ff',
+                            purple: '#9d4edd',
+                            emerald: '#00ffaa',
+                            yellow: '#facc15'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar and snap alignment */
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030008;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9d4edd33;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff007f55;
+        }
+
+        body {
+            background-color: #030008;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-card {
+            background: rgba(15, 8, 25, 0.45);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 243, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 243, 255, 0.1);
+        }
+
+        /* Cyberpunk Glowing Shadows & Borders */
+        .glow-pink {
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.25);
+            border-color: rgba(255, 0, 127, 0.4);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.25);
+            border-color: rgba(0, 243, 255, 0.4);
+        }
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.25);
+            border-color: rgba(157, 78, 221, 0.4);
+        }
+
+        /* Neon Text Effects */
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.6), 0 0 20px rgba(255, 0, 127, 0.2);
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+        .neon-text-purple {
+            text-shadow: 0 0 10px rgba(157, 78, 221, 0.6), 0 0 20px rgba(157, 78, 221, 0.2);
+        }
+
+        /* 3D Flip Card Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Ambient Spotlights */
+        .spotlight {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(157, 78, 221, 0.15) 0%, rgba(3, 0, 8, 0) 70%);
+            filter: blur(50px);
+            pointer-events: none;
+            z-index: 0;
+            animation: float-spotlight 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float-spotlight {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(100px, -50px) scale(1.2); }
+            100% { transform: translate(-50px, 100px) scale(0.9); }
+        }
+
+        /* Soundwave Animations */
+        @keyframes soundwave {
+            0%, 100% { height: 8px; }
+            50% { height: 48px; }
+        }
+        .wave-bar {
+            animation: soundwave 1.2s infinite ease-in-out;
+        }
+
+        /* Flickering Neon Text */
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 8px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.3);
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.7;
+            }
+        }
+        .flicker-cyan {
+            animation: flicker 4s infinite alternate;
+        }
+
+        /* Custom Quest Checkbox styling */
+        .quest-check {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid rgba(0, 243, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(15, 8, 25, 0.6);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .quest-check:checked {
+            background: #00f3ff;
+            border-color: #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+        }
+        .quest-check:checked::after {
+            content: "✓";
+            position: absolute;
+            color: #030008;
+            font-size: 18px;
+            font-weight: 800;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Theme reveal layout */
+        .concept-card {
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+        }
+        .concept-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(157, 78, 221, 0.4);
+            border-color: #9d4edd;
+        }
+
+        /* Timeline grid scroll snaps */
+        .snap-section {
+            scroll-snap-align: start;
+        }
+    </style>
+</head>
+<body class="selection:bg-cyber-pink selection:text-white font-sans overflow-y-scroll scroll-smooth">
+
+    <!-- Interactive Background Particle Canvas -->
+    <canvas id="bg-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Background Spotlights -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0 opacity-40">
+        <div class="spotlight top-[-100px] left-[-100px]" style="background: radial-gradient(circle, rgba(255,0,127,0.15) 0%, rgba(3,0,8,0) 70%);"></div>
+        <div class="spotlight bottom-[-100px] right-[-100px]" style="background: radial-gradient(circle, rgba(0,243,255,0.15) 0%, rgba(3,0,8,0) 70%); animation-delay: -5s;"></div>
+        <div class="spotlight top-[50%] left-[60%]" style="background: radial-gradient(circle, rgba(157,78,221,0.15) 0%, rgba(3,0,8,0) 70%); animation-delay: -10s;"></div>
+    </div>
+
+    <!-- MAIN CONTAINER WITH SCROLL SECTIONS -->
+    <div class="relative z-10 w-full">
+
+        <!-- 1. LANDING SCREEN -->
+        <section id="landing" class="snap-section min-h-screen w-full flex flex-col justify-between items-center px-6 py-12 relative overflow-hidden">
+            <!-- Nav Accent -->
+            <div class="w-full max-w-7xl flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl font-bold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-cyber-purple to-cyber-pink">LYRIA</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-widest bg-cyber-pink/20 text-cyber-pink border border-cyber-pink/30 uppercase">AI Bandmate</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm font-mono text-gray-400">
+                    <span class="w-2 h-2 rounded-full bg-cyber-emerald animate-pulse"></span>
+                    <span>LIVE CAMPUS FEED</span>
+                </div>
+            </div>
+
+            <!-- Hero Center -->
+            <div class="flex flex-col items-center justify-center text-center max-w-4xl my-auto space-y-8">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl animate-bounce">
+                    <span class="text-sm font-semibold font-display text-cyber-cyan tracking-wider uppercase">🎸 The Ultimate Music Faceoff</span>
+                </div>
+
+                <div class="space-y-4">
+                    <h1 class="text-6xl md:text-8xl lg:text-9xl font-black font-display tracking-tighter leading-none select-none">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-pink via-cyber-purple to-cyber-cyan filter drop-shadow-[0_5px_15px_rgba(157,78,221,0.4)]">
+                            BATTLE OF
+                        </span>
+                        <br>
+                        <span class="text-white flicker-cyan">BANDS</span>
+                    </h1>
+                    <p class="text-2xl md:text-3xl font-display font-light text-gray-300 tracking-wide">
+                        Music Night with Lyria
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 glass-card px-6 py-3 rounded-full hover:scale-105">
+                    <i class="ph-fill ph-cpu text-2xl text-cyber-cyan animate-pulse"></i>
+                    <span class="font-mono text-sm md:text-base text-gray-300">AI just joined the band.</span>
+                </div>
+
+                <!-- Animated Concert Soundwaves -->
+                <div class="flex items-end justify-center gap-1.5 h-16 pt-4">
+                    <div class="wave-bar w-1.5 bg-cyber-pink rounded-full" style="animation-delay: 0.1s; height: 10px;"></div>
+                    <div class="wave-bar w-1.5 bg-cyber-purple rounded-full" style="animation-delay: 0.3s; height: 25px;"></div>
+                    <div class="wave-bar w-1.5 bg-cyber-cyan rounded-full" style="animation-delay: 0.5s; height: 40px;"></div>
+                    <div class="wave-bar w-1.5 bg-cyber-emerald rounded-full" style="animation-delay: 0.2s; height: 15px;"></div>
+                    <div class="wave-bar w-1.5 bg-cyber-purple rounded-full" style="animation-delay: 0.7s; height: 30px;"></div>
+                    <div class="wave-bar w-1.5 bg-cyber-pink rounded-full" style="animation-delay: 0.4s; height: 20px;"></div>
+                </div>
+
+                <a href="#journey" onclick="cyberSynth.playSuccess()" class="mt-8 relative group overflow-hidden px-8 py-4 rounded-xl bg-gradient-to-r from-cyber-pink to-cyber-purple font-display font-bold text-lg tracking-wider text-white shadow-[0_0_30px_rgba(255,0,127,0.4)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_50px_rgba(255,0,127,0.7)] flex items-center gap-3">
+                    <span class="relative z-10">▶ Start The Show</span>
+                    <i class="ph-bold ph-caret-double-right relative z-10 text-xl animate-pulse"></i>
+                </a>
+            </div>
+
+            <!-- Footer indicator -->
+            <div class="flex flex-col items-center gap-2 text-gray-500 font-mono text-xs animate-pulse">
+                <span>SCROLL DOWN TO UNLEASH CHAOS</span>
+                <i class="ph ph-arrow-down text-lg"></i>
+            </div>
+        </section>
+
+        <!-- 3. SECTION: TONIGHT'S JOURNEY -->
+        <section id="journey" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/90 border-t border-white/5">
+            <div class="max-w-6xl w-full flex flex-col space-y-12">
+                
+                <div class="text-center md:text-left space-y-2">
+                    <p class="text-cyber-cyan font-mono text-sm tracking-widest uppercase">THE TIMELINE</p>
+                    <h2 class="text-4xl md:text-6xl font-black font-display tracking-tight">TONIGHT'S JOURNEY</h2>
+                </div>
+
+                <!-- Timeline Horizontal Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 w-full relative">
+                    <!-- Connector line behind cards (desktop only) -->
+                    <div class="hidden md:block absolute top-[28px] left-[10%] right-[10%] h-[2px] bg-gradient-to-r from-cyber-pink via-cyber-purple to-cyber-cyan z-0 opacity-50"></div>
+
+                    <!-- Timeline Cards -->
+                    <!-- Card 1 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col space-y-4 hover:scale-105 border-cyber-pink/20 glow-pink relative z-10 cursor-pointer group" onmouseenter="cyberSynth.playHover()">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono text-lg font-bold text-cyber-pink">9:00</span>
+                            <div class="w-8 h-8 rounded-full bg-cyber-pink/20 flex items-center justify-center text-cyber-pink">
+                                <i class="ph-bold ph-microphone"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyber-pink transition-colors">🎤 Demo</h3>
+                            <p class="text-xs text-gray-400">Sneak peek of the sonic engine in action.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col space-y-4 hover:scale-105 border-cyber-purple/20 relative z-10 cursor-pointer group" onmouseenter="cyberSynth.playHover()">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono text-lg font-bold text-cyber-purple">9:10</span>
+                            <div class="w-8 h-8 rounded-full bg-cyber-purple/20 flex items-center justify-center text-cyber-purple">
+                                <i class="ph-bold ph-dice-three"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyber-purple transition-colors">🎲 Team Formation</h3>
+                            <p class="text-xs text-gray-400">Lock in your crew, register, assign roles.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col space-y-4 hover:scale-105 border-cyber-cyan/20 relative z-10 cursor-pointer group" onmouseenter="cyberSynth.playHover()">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono text-lg font-bold text-cyber-cyan">9:15</span>
+                            <div class="w-8 h-8 rounded-full bg-cyber-cyan/20 flex items-center justify-center text-cyber-cyan animate-pulse">
+                                <i class="ph-bold ph-fire"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyber-cyan transition-colors">🔥 Chaos Begins</h3>
+                            <p class="text-xs text-gray-400">Song generation, prompt styling, lore crafting.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col space-y-4 hover:scale-105 border-cyber-emerald/20 relative z-10 cursor-pointer group" onmouseenter="cyberSynth.playHover()">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono text-lg font-bold text-cyber-emerald">9:35</span>
+                            <div class="w-8 h-8 rounded-full bg-cyber-emerald/20 flex items-center justify-center text-cyber-emerald">
+                                <i class="ph-bold ph-music-notes"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyber-emerald transition-colors">🎵 Battle Stage</h3>
+                            <p class="text-xs text-gray-400">30-second live presentation & voting rounds.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col space-y-4 hover:scale-105 border-cyber-yellow/20 relative z-10 cursor-pointer group" onmouseenter="cyberSynth.playHover()">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono text-lg font-bold text-cyber-yellow">9:55</span>
+                            <div class="w-8 h-8 rounded-full bg-cyber-yellow/20 flex items-center justify-center text-cyber-yellow">
+                                <i class="ph-bold ph-crown"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyber-yellow transition-colors">🏆 Champions</h3>
+                            <p class="text-xs text-gray-400">Crowning the winners, award collection.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 8.1 SECTION: THE AI BANDMATES -->
+        <section id="ai-bandmates" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/90 border-t border-white/5">
+            <div class="max-w-6xl w-full flex flex-col space-y-12">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-cyan font-mono text-sm tracking-widest uppercase">CO-CREATORS</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">THE AI BANDMATES</h2>
+                    <p class="text-gray-400 text-sm font-mono">Meet your digital crew powering the sound and style</p>
+                </div>
+
+                <!-- 3 Floating Glassmorphism Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Card 1: GEMINI -->
+                    <div class="glass-card rounded-3xl p-8 border-cyber-cyan/30 flex flex-col justify-between hover:scale-105 group relative overflow-hidden h-[420px]" onmouseenter="cyberSynth.playHover()">
+                        <!-- Background glow effect -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-cyber-cyan/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        
+                        <div class="space-y-6 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <div class="w-14 h-14 rounded-2xl bg-cyber-cyan/15 flex items-center justify-center text-cyber-cyan border border-cyber-cyan/20">
+                                    <span class="text-3xl">🤖</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-cyan tracking-wider uppercase bg-cyber-cyan/10 px-3 py-1 rounded-full font-bold">THE BRAIN</span>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h3 class="font-display text-3xl font-black tracking-tight text-white">GEMINI</h3>
+                                <p class="text-gray-400 text-sm font-mono">Your creative brain.</p>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="text-[10px] font-mono text-cyber-cyan uppercase tracking-widest">USE IT TO:</div>
+                                <ul class="space-y-1 text-sm text-gray-300">
+                                    <li class="flex items-center gap-2"><span class="text-cyber-cyan">✨</span> Brainstorm ideas</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-cyan">📝</span> Write lyrics</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-cyan">🎭</span> Create band lore</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-cyan">🎸</span> Refine prompts</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-white/5 relative z-10">
+                            <div class="text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">TAGLINE</div>
+                            <p class="font-display font-bold text-lg text-white italic">"Think bigger."</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: LYRIA -->
+                    <div class="glass-card rounded-3xl p-8 border-cyber-purple/30 flex flex-col justify-between hover:scale-105 group relative overflow-hidden h-[420px]" onmouseenter="cyberSynth.playHover()">
+                        <div class="absolute inset-0 bg-gradient-to-br from-cyber-purple/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        
+                        <div class="space-y-6 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <div class="w-14 h-14 rounded-2xl bg-cyber-purple/15 flex items-center justify-center text-cyber-purple border border-cyber-purple/20">
+                                    <span class="text-3xl">🎵</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-purple tracking-wider uppercase bg-cyber-purple/10 px-3 py-1 rounded-full font-bold">THE SOUND</span>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h3 class="font-display text-3xl font-black tracking-tight text-white">LYRIA</h3>
+                                <p class="text-gray-400 text-sm font-mono">Your music producer.</p>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="text-[10px] font-mono text-cyber-purple uppercase tracking-widest">USE IT TO:</div>
+                                <ul class="space-y-1 text-sm text-gray-300">
+                                    <li class="flex items-center gap-2"><span class="text-cyber-purple">🎶</span> Generate original music</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-purple">🎚</span> Experiment with genres</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-purple">⚡</span> Create vibes and emotions</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-purple">🎤</span> Bring your story to life</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-white/5 relative z-10">
+                            <div class="text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">TAGLINE</div>
+                            <p class="font-display font-bold text-lg text-white italic">"Sound your imagination."</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: NANO BANANA -->
+                    <div class="glass-card rounded-3xl p-8 border-cyber-pink/30 flex flex-col justify-between hover:scale-105 group relative overflow-hidden h-[420px]" onmouseenter="cyberSynth.playHover()">
+                        <div class="absolute inset-0 bg-gradient-to-br from-cyber-pink/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        
+                        <div class="space-y-6 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <div class="w-14 h-14 rounded-2xl bg-cyber-pink/15 flex items-center justify-center text-cyber-pink border border-cyber-pink/20">
+                                    <span class="text-3xl">🍌</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-pink tracking-wider uppercase bg-cyber-pink/10 px-3 py-1 rounded-full font-bold">THE STYLE</span>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h3 class="font-display text-3xl font-black tracking-tight text-white">NANO BANANA</h3>
+                                <p class="text-gray-400 text-sm font-mono">Your band's visual designer.</p>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="text-[10px] font-mono text-cyber-pink uppercase tracking-widest">USE IT TO:</div>
+                                <ul class="space-y-1 text-sm text-gray-300">
+                                    <li class="flex items-center gap-2"><span class="text-cyber-pink">🎨</span> Create your band poster</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-pink">🌈</span> Define your aesthetic</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-pink">📸</span> Build your identity</li>
+                                    <li class="flex items-center gap-2"><span class="text-cyber-pink">✨</span> Look legendary</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-white/5 relative z-10">
+                            <div class="text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">TAGLINE</div>
+                            <p class="font-display font-bold text-lg text-white italic">"Look as good as you sound."</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 8.2 SECTION: SECRET FORMULA -->
+        <section id="secret-formula" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col items-center space-y-12">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-yellow font-mono text-sm tracking-widest uppercase">THE EQUATION</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">⚡ SECRET FORMULA</h2>
+                    <p class="text-gray-400 text-sm font-mono max-w-lg mx-auto">How the nodes align to form the ultimate musical entity</p>
+                </div>
+
+                <!-- Glowing Triangle Connection System -->
+                <div class="relative w-full max-w-lg h-[400px] flex items-center justify-center mt-6">
+                    
+                    <!-- SVG Connection Lines -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 500 400">
+                        <defs>
+                            <linearGradient id="gemini-lyria" x1="50%" y1="0%" x2="20%" y2="80%">
+                                <stop offset="0%" stop-color="#00f3ff" />
+                                <stop offset="100%" stop-color="#9d4edd" />
+                            </linearGradient>
+                            <linearGradient id="gemini-nano" x1="50%" y1="0%" x2="80%" y2="80%">
+                                <stop offset="0%" stop-color="#00f3ff" />
+                                <stop offset="100%" stop-color="#ff007f" />
+                            </linearGradient>
+                            <linearGradient id="lyria-nano" x1="20%" y1="80%" x2="80%" y2="80%">
+                                <stop offset="0%" stop-color="#9d4edd" />
+                                <stop offset="100%" stop-color="#ff007f" />
+                            </linearGradient>
+                            
+                            <filter id="glow-line" x="-10%" y="-10%" width="120%" height="120%">
+                                <feGaussianBlur stdDeviation="6" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        
+                        <line x1="250" y1="60" x2="100" y2="300" stroke="url(#gemini-lyria)" stroke-width="4" filter="url(#glow-line)" opacity="0.6" />
+                        <line x1="250" y1="60" x2="400" y2="300" stroke="url(#gemini-nano)" stroke-width="4" filter="url(#glow-line)" opacity="0.6" />
+                        <line x1="100" y1="300" x2="400" y2="300" stroke="url(#lyria-nano)" stroke-width="4" filter="url(#glow-line)" opacity="0.6" />
+                        
+                        <path d="M 250 60 L 100 300" stroke="#00f3ff" stroke-width="2" stroke-dasharray="10 15" stroke-dashoffset="0" fill="none">
+                            <animate attributeName="stroke-dashoffset" values="0;100" dur="4s" repeatCount="indefinite" />
+                        </path>
+                        <path d="M 250 60 L 400 300" stroke="#ff007f" stroke-width="2" stroke-dasharray="10 15" stroke-dashoffset="0" fill="none">
+                            <animate attributeName="stroke-dashoffset" values="0;-100" dur="4s" repeatCount="indefinite" />
+                        </path>
+                        <path d="M 100 300 L 400 300" stroke="#9d4edd" stroke-width="2" stroke-dasharray="10 15" stroke-dashoffset="0" fill="none">
+                            <animate attributeName="stroke-dashoffset" values="0;100" dur="4s" repeatCount="indefinite" />
+                        </path>
+
+                        <line x1="250" y1="60" x2="250" y2="200" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 4" opacity="0.3" />
+                        <line x1="100" y1="300" x2="250" y2="200" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 4" opacity="0.3" />
+                        <line x1="400" y1="300" x2="250" y2="200" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 4" opacity="0.3" />
+                    </svg>
+                    
+                    <div class="absolute top-[20px] left-[50%] transform -translate-x-[50%] flex flex-col items-center space-y-1 z-10 cursor-pointer hover:scale-110 transition-transform" onmouseenter="cyberSynth.playHover()">
+                        <div class="w-16 h-16 rounded-full bg-cyber-dark border-2 border-cyber-cyan shadow-[0_0_20px_#00f3ff] flex items-center justify-center text-2xl">🧠</div>
+                        <div class="glass-card px-3 py-1 rounded bg-[#0b0518]/90 border border-cyber-cyan/30 text-center">
+                            <div class="text-[10px] font-mono text-cyber-cyan font-bold uppercase tracking-wider">Gemini</div>
+                            <div class="text-[9px] font-mono text-gray-400">Brain</div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute bottom-[40px] left-[20px] md:left-[50px] flex flex-col items-center space-y-1 z-10 cursor-pointer hover:scale-110 transition-transform" onmouseenter="cyberSynth.playHover()">
+                        <div class="w-16 h-16 rounded-full bg-cyber-dark border-2 border-cyber-purple shadow-[0_0_20px_#9d4edd] flex items-center justify-center text-2xl">🎵</div>
+                        <div class="glass-card px-3 py-1 rounded bg-[#0b0518]/90 border border-cyber-purple/30 text-center">
+                            <div class="text-[10px] font-mono text-cyber-purple font-bold uppercase tracking-wider">Lyria</div>
+                            <div class="text-[9px] font-mono text-gray-400">Sound</div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute bottom-[40px] right-[20px] md:right-[50px] flex flex-col items-center space-y-1 z-10 cursor-pointer hover:scale-110 transition-transform" onmouseenter="cyberSynth.playHover()">
+                        <div class="w-16 h-16 rounded-full bg-cyber-dark border-2 border-cyber-pink shadow-[0_0_20px_#ff007f] flex items-center justify-center text-2xl">🎨</div>
+                        <div class="glass-card px-3 py-1 rounded bg-[#0b0518]/90 border border-cyber-pink/30 text-center">
+                            <div class="text-[10px] font-mono text-cyber-pink font-bold uppercase tracking-wider">Nano Banana</div>
+                            <div class="text-[9px] font-mono text-gray-400">Style</div>
+                        </div>
+                    </div>
+
+                    <div class="absolute top-[170px] left-[50%] transform -translate-x-[50%] flex flex-col items-center space-y-1.5 z-20 cursor-pointer hover:scale-115 transition-transform" onclick="cyberSynth.playSuccess()">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-r from-cyber-pink via-cyber-purple to-cyber-cyan p-[2px] shadow-[0_0_30px_rgba(255,0,127,0.5)] animate-pulse">
+                            <div class="w-full h-full rounded-full bg-cyber-black flex items-center justify-center text-3xl">🚀</div>
+                        </div>
+                        <div class="glass-card px-4 py-1.5 rounded-full bg-cyber-black/90 border border-white/20 text-center">
+                            <div class="text-[11px] font-mono text-cyber-yellow font-black uppercase tracking-widest">Legendary Band</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 8.3 SECTION: HOW TO PROMPT LYRIA -->
+        <section id="prompt-lyria" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/90 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col items-center space-y-10">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-pink font-mono text-sm tracking-widest uppercase">PROMPTING METHODOLOGY</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">HOW TO PROMPT LYRIA</h2>
+                    <p class="text-gray-400 text-sm font-mono">Unlock the formula to prompt AI music tools effectively</p>
+                </div>
+
+                <div class="w-full max-w-md p-[2px] rounded-3xl bg-gradient-to-b from-[#1db954] to-cyber-dark shadow-[0_15px_40px_rgba(29,185,84,0.15)] transition-all duration-500 hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(29,185,84,0.3)]">
+                    <div class="bg-[#0b0518]/95 p-8 rounded-[22px] space-y-6 relative overflow-hidden font-display">
+                        <div class="absolute top-4 right-4 flex items-center gap-1.5 text-[#1db954] font-mono text-[9px] font-bold tracking-widest uppercase bg-[#1db954]/10 px-2.5 py-0.5 rounded-full">
+                            <i class="ph-fill ph-spotify text-xs"></i> Spotify Wrapped Style
+                        </div>
+                        
+                        <div class="space-y-1">
+                            <div class="text-xs font-mono text-gray-500 tracking-wider uppercase">INSTRUCTION MANUAL</div>
+                            <h3 class="text-3xl font-black text-white tracking-tight flex items-center gap-2">
+                                <span class="text-[#1db954]">🎵</span> Recipe for Great Music
+                            </h3>
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t border-white/10">
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">🎸</span> Band Name
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide">The Canteen Riots</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">🎓</span> Campus Vibe
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide">Chaotic, caffeinated, underslept</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">🔥</span> Your Beef
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide text-right">Bad canteen food & 8AM internals</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">🎶</span> Genre
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide">Tamil Kuthu + Pop Rock</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">✨</span> Mood
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide">Funny, energetic, rebellious</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">🌍</span> Language
+                                </span>
+                                <span class="text-white font-bold text-sm tracking-wide">Tamil + English</span>
+                            </div>
+
+                            <div class="flex items-center justify-between border-b border-white/5 pb-2 text-right">
+                                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="text-cyber-cyan text-sm">⭐</span> One Word
+                                </span>
+                                <span class="text-cyber-yellow font-black text-sm tracking-wider uppercase font-extrabold">Unfiltered</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-white/10 text-center">
+                            <p class="text-xs font-mono text-gray-400 leading-relaxed">
+                                "The more specific your story,<br><span class="text-[#1db954] font-bold">the better your music.</span>"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 8.4 SECTION: PROMPT LIKE A PRO -->
+        <section id="prompt-like-pro" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col items-center space-y-12">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-cyan font-mono text-sm tracking-widest uppercase">PROMPTING COMPARISON</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">PROMPT LIKE A PRO</h2>
+                    <p class="text-gray-400 text-sm font-mono">Compare different styling strategies to unlock Lyria's peak capabilities</p>
+                </div>
+
+                <div class="relative w-full flex flex-col items-center space-y-6">
+                    <div class="w-full overflow-hidden relative min-h-[380px]">
+                        <div id="carousel-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(0%);">
+                            
+                            <!-- Slide 1: BAD PROMPT -->
+                            <div class="w-full flex-shrink-0 px-4">
+                                <div class="glass-card rounded-3xl p-8 border-red-500/20 bg-gradient-to-b from-red-950/15 to-[#0b0518]/95 h-full relative overflow-hidden space-y-6">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-xs text-red-500 uppercase tracking-widest bg-red-500/10 px-3 py-1 rounded-full font-bold">LEVEL 01</span>
+                                        <span class="text-4xl">❌</span>
+                                    </div>
+                                    
+                                    <h3 class="font-display font-black text-3xl text-red-500 uppercase tracking-tight">BAD PROMPT</h3>
+                                    
+                                    <div class="p-6 rounded-2xl bg-[#030008]/80 border border-red-500/30 min-h-[120px] flex items-center justify-center">
+                                        <p class="text-xl md:text-2xl font-mono text-gray-300 italic text-center">"Make a good song."</p>
+                                    </div>
+                                    
+                                    <p class="text-xs text-gray-400 font-mono text-center">Outcome: Generic loops, weak direction, missing tone, doesn't capture the student theme.</p>
+                                </div>
+                            </div>
+
+                            <!-- Slide 2: BETTER PROMPT -->
+                            <div class="w-full flex-shrink-0 px-4">
+                                <div class="glass-card rounded-3xl p-8 border-cyber-cyan/20 bg-gradient-to-b from-cyan-950/15 to-[#0b0518]/95 h-full relative overflow-hidden space-y-6">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-xs text-cyber-cyan uppercase tracking-widest bg-cyber-cyan/10 px-3 py-1 rounded-full font-bold">LEVEL 02</span>
+                                        <span class="text-4xl">⚡</span>
+                                    </div>
+                                    
+                                    <h3 class="font-display font-black text-3xl text-cyber-cyan uppercase tracking-tight">BETTER PROMPT</h3>
+                                    
+                                    <div class="p-6 rounded-2xl bg-[#030008]/80 border border-cyber-cyan/30 min-h-[120px] flex items-center justify-center">
+                                        <p class="text-lg md:text-xl font-mono text-white text-center leading-relaxed">
+                                            "Create an energetic Tamil pop-rock song about engineering students surviving internal exams and bad canteen food."
+                                        </p>
+                                    </div>
+                                    
+                                    <p class="text-xs text-gray-400 font-mono text-center">Outcome: Better instrumentation, relatable topic, localized style, but lacks band lore.</p>
+                                </div>
+                            </div>
+
+                            <!-- Slide 3: PEAK PROMPT -->
+                            <div class="w-full flex-shrink-0 px-4">
+                                <div class="glass-card rounded-3xl p-8 border-cyber-emerald/30 bg-gradient-to-b from-emerald-950/15 to-[#0b0518]/95 h-full relative overflow-hidden space-y-6">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-xs text-cyber-emerald uppercase tracking-widest bg-cyber-emerald/10 px-3 py-1 rounded-full font-bold">LEVEL 03 - GOD LEVEL</span>
+                                        <span class="text-4xl animate-bounce">🔥</span>
+                                    </div>
+                                    
+                                    <h3 class="font-display font-black text-3xl text-cyber-emerald uppercase tracking-tight">PEAK PROMPT</h3>
+                                    
+                                    <div class="p-6 rounded-2xl bg-[#030008]/80 border border-cyber-emerald/30 min-h-[120px] flex items-center justify-center">
+                                        <p class="text-sm md:text-base font-mono text-white leading-relaxed text-center">
+                                            "Create an energetic Tamil-English pop-rock anthem for a fictional band called \"The Canteen Riots\". Their vibe is chaotic, caffeinated and rebellious. Their biggest enemy is bad canteen food and 8 AM internals. Include humorous lyrics, crowd chant moments and festival energy."
+                                        </p>
+                                    </div>
+                                    
+                                    <p class="text-xs text-gray-400 font-mono text-center">Outcome: Full sonic identity, custom transitions, chant hooks, perfectly matched to Lyria's capabilities.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6 mt-4">
+                        <button onclick="slideCarousel(-1)" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white hover:scale-105 transition-all">
+                            <i class="ph-bold ph-caret-left text-xl"></i>
+                        </button>
+                        
+                        <div class="flex gap-2" id="carousel-indicators">
+                            <span class="w-3 h-3 rounded-full bg-white cursor-pointer" onclick="goToSlide(0)"></span>
+                            <span class="w-3 h-3 rounded-full bg-white/30 cursor-pointer" onclick="goToSlide(1)"></span>
+                            <span class="w-3 h-3 rounded-full bg-white/30 cursor-pointer" onclick="goToSlide(2)"></span>
+                        </div>
+
+                        <button onclick="slideCarousel(1)" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white hover:scale-105 transition-all">
+                            <i class="ph-bold ph-caret-right text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. SECTION: THEME REVEAL -->
+        <section id="theme-reveal" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-7xl w-full flex flex-col items-center space-y-12">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-pink font-mono text-sm tracking-widest uppercase">THE REVEAL</p>
+                    <h2 class="text-5xl md:text-7xl font-black font-display tracking-tight text-white">THE SOUNDTRACK</h2>
+                </div>
+
+                <!-- Glowing Hero Theme Card -->
+                <div class="relative w-full max-w-4xl p-1 rounded-2xl bg-gradient-to-r from-cyber-pink via-cyber-purple to-cyber-cyan glow-purple">
+                    <div class="glass-card bg-cyber-black/90 p-8 md:p-12 rounded-2xl text-center space-y-6">
+                        <div class="inline-block px-4 py-1 rounded-full bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/30 text-xs font-mono tracking-widest uppercase">
+                            Tonight's Theme
+                        </div>
+                        <h3 class="text-6xl md:text-8xl font-black font-display tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-cyber-purple to-cyber-pink animate-pulse">
+                            🎓 CAMPUS CHAOS
+                        </h3>
+                        <p class="text-xl md:text-3xl font-display font-light text-gray-300 italic tracking-wide">
+                            "The Soundtrack of Student Life"
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Floating Chaos Tags/Cards -->
+                <div class="w-full max-w-6xl">
+                    <p class="text-center text-gray-400 font-mono text-xs uppercase tracking-widest mb-6">Hover over tags to preview their aesthetic</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-purple/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">☕</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Sleep deprivation</span>
+                        </div>
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-cyan/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">📚</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Last-minute study</span>
+                        </div>
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-pink/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">🍜</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Canteen food wars</span>
+                        </div>
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-yellow/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">💔</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Delulu crushes</span>
+                        </div>
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-pink/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">😵</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Internal marks</span>
+                        </div>
+                        <div class="concept-card glass-card p-4 rounded-xl flex flex-col items-center text-center border-cyber-emerald/20 cursor-pointer" onmouseenter="cyberSynth.playHover()">
+                            <span class="text-3xl mb-2">🎓</span>
+                            <span class="font-display font-bold text-sm text-gray-200">Placement season</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. SECTION: YOUR BAND QUEST (RPG Quest Panel) -->
+        <section id="quest" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col space-y-8">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-emerald font-mono text-sm tracking-widest uppercase">QUEST LOG</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight">YOUR BAND QUEST</h2>
+                </div>
+
+                <!-- RPG Game Quest Panel -->
+                <div class="relative p-[2px] rounded-3xl bg-gradient-to-r from-cyber-cyan via-cyber-purple to-cyber-pink glow-cyan">
+                    <div class="glass-card bg-[#0b0518]/95 p-8 md:p-12 rounded-3xl relative overflow-hidden space-y-8">
+                        
+                        <!-- Futuristic HUD lines -->
+                        <div class="absolute top-0 right-0 w-32 h-32 border-t-2 border-r-2 border-cyber-cyan/30 pointer-events-none"></div>
+                        <div class="absolute bottom-0 left-0 w-32 h-32 border-b-2 border-l-2 border-cyber-pink/30 pointer-events-none"></div>
+                        <div class="absolute top-4 left-4 font-mono text-[10px] text-gray-500 tracking-widest uppercase">SYSTEM: ACTIVE_MISSION_HUD_V1.9</div>
+
+                        <!-- Quest Header -->
+                        <div class="flex items-center justify-between border-b border-white/10 pb-6 mt-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-cyber-cyan/15 flex items-center justify-center text-cyber-cyan">
+                                    <i class="ph-fill ph-game-controller text-3xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wider">QUEST OBJECTIVES</h3>
+                                    <p class="text-xs text-gray-400 font-mono">FINISH TASKS TO EARN IMMORTALITY</p>
+                                </div>
+                            </div>
+                            <!-- XP Counter -->
+                            <div class="text-right">
+                                <div class="font-mono text-xs text-gray-400">XP REWARD</div>
+                                <div class="font-display text-2xl font-black text-cyber-yellow neon-text-purple">🏆 ETERNAL GLORY</div>
+                            </div>
+                        </div>
+
+                        <!-- Quest Tasks Checklist -->
+                        <div class="space-y-5">
+                            <!-- Task 1 -->
+                            <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-cyber-cyan/30 cursor-pointer transition-colors group">
+                                <div class="flex items-center gap-4">
+                                    <input type="checkbox" id="quest-item-1" class="quest-check" checked onchange="toggleQuestItem()">
+                                    <span class="font-display font-semibold text-lg text-gray-200 group-hover:text-white transition-colors">Create a Band Name</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-cyan bg-cyber-cyan/10 px-3 py-1 rounded-full uppercase tracking-wider">COMPLETED (+100 XP)</span>
+                            </label>
+                            
+                            <!-- Task 2 -->
+                            <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-cyber-purple/30 cursor-pointer transition-colors group">
+                                <div class="flex items-center gap-4">
+                                    <input type="checkbox" id="quest-item-2" class="quest-check" checked onchange="toggleQuestItem()">
+                                    <span class="font-display font-semibold text-lg text-gray-200 group-hover:text-white transition-colors">Create Band Lore</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-purple bg-cyber-purple/10 px-3 py-1 rounded-full uppercase tracking-wider">COMPLETED (+150 XP)</span>
+                            </label>
+
+                            <!-- Task 3 -->
+                            <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-cyber-pink/30 cursor-pointer transition-colors group">
+                                <div class="flex items-center gap-4">
+                                    <input type="checkbox" id="quest-item-3" class="quest-check" onchange="toggleQuestItem()">
+                                    <span class="font-display font-semibold text-lg text-gray-200 group-hover:text-white transition-colors">Generate a Song with Lyria</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-pink bg-cyber-pink/10 px-3 py-1 rounded-full uppercase tracking-wider">IN PROGRESS (+250 XP)</span>
+                            </label>
+
+                            <!-- Task 4 -->
+                            <div class="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-cyber-yellow/30 transition-colors space-y-4">
+                                <label class="flex items-center justify-between cursor-pointer group">
+                                    <div class="flex items-center gap-4">
+                                        <input type="checkbox" id="quest-item-4" class="quest-check" onchange="toggleQuestItem()">
+                                        <span class="font-display font-semibold text-lg text-gray-200 group-hover:text-white transition-colors">Design a Band Poster using Nano Banana</span>
+                                    </div>
+                                    <span class="font-mono text-xs text-cyber-yellow bg-cyber-yellow/10 px-3 py-1 rounded-full uppercase tracking-wider">LOCKED (+200 XP)</span>
+                                </label>
+                                
+                                <!-- Poster details display -->
+                                <div class="glass-card bg-[#030008]/80 p-5 rounded-lg border border-cyber-yellow/20 space-y-3 font-display">
+                                    <div class="text-[10px] font-mono text-cyber-yellow tracking-widest uppercase">🎨 Example Poster Blueprint</div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <span class="text-gray-400 block text-xs uppercase font-mono">Band Name</span>
+                                            <span class="text-white font-bold text-base">The Canteen Riots</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-400 block text-xs uppercase font-mono">Tagline</span>
+                                            <span class="text-cyber-pink italic">"Loud enough to wake the warden."</span>
+                                        </div>
+                                    </div>
+                                    <div class="pt-2 border-t border-white/5">
+                                        <span class="text-gray-400 block text-xs uppercase font-mono mb-1.5">Vibes</span>
+                                        <div class="flex flex-wrap gap-2">
+                                            <span class="px-2.5 py-0.5 rounded bg-white/5 border border-white/10 text-xs">☕ Caffeinated Chaos</span>
+                                            <span class="px-2.5 py-0.5 rounded bg-white/5 border border-white/10 text-xs">📚 Assignment Survivors</span>
+                                            <span class="px-2.5 py-0.5 rounded bg-white/5 border border-white/10 text-xs">🍜 Canteen Rebels</span>
+                                        </div>
+                                    </div>
+                                    <div class="pt-2 border-t border-white/5">
+                                        <span class="text-gray-400 block text-xs uppercase font-mono">Bold Claim</span>
+                                        <p class="text-cyber-cyan font-semibold text-xs mt-0.5">"Warning: May cause spontaneous mosh pits."</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Task 5 -->
+                            <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-cyber-cyan/30 cursor-pointer transition-colors group">
+                                <div class="flex items-center gap-4">
+                                    <input type="checkbox" id="quest-item-5" class="quest-check" onchange="toggleQuestItem()">
+                                    <span class="font-display font-semibold text-lg text-gray-200 group-hover:text-white transition-colors">Present your masterpiece</span>
+                                </div>
+                                <span class="font-mono text-xs text-cyber-cyan bg-cyber-cyan/10 px-3 py-1 rounded-full uppercase tracking-wider">LOCKED (+300 XP)</span>
+                            </label>
+                        </div>
+
+                        <!-- Progress Bar RPG style -->
+                        <div class="space-y-2 pt-4">
+                            <div class="flex justify-between items-center text-sm font-mono">
+                                <span class="text-gray-400 uppercase tracking-widest">Global Quest Synced:</span>
+                                <span id="quest-progress-txt" class="font-bold text-cyber-cyan">40% Complete</span>
+                            </div>
+                            <div class="h-3 w-full bg-cyber-black border border-white/10 rounded-full overflow-hidden p-0.5">
+                                <div id="quest-progress-fill" class="h-full bg-gradient-to-r from-cyber-pink via-cyber-purple to-cyber-cyan rounded-full transition-all duration-500 shadow-[0_0_10px_#00f3ff]" style="width: 40%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Quest Status Alert Message -->
+                        <div id="quest-alert" class="hidden flex items-center gap-3 p-4 rounded-xl bg-cyber-emerald/10 border border-cyber-emerald/30 text-cyber-emerald font-display text-sm font-semibold tracking-wide animate-pulse">
+                            <i class="ph-bold ph-seal-check text-xl"></i>
+                            <span>QUEST RESOLVED: IMMORTALITY SECURED. PREPARE FOR CONCERT REVENUE ACCELERATION.</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 5. SECTION: LORE DROP MACHINE -->
+        <section id="lore" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/90 border-t border-white/5">
+            <div class="max-w-7xl w-full flex flex-col items-center space-y-8">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-pink font-mono text-sm tracking-widest uppercase">THE ARCHIVE</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">LORE DROP MACHINE</h2>
+                    <p class="text-gray-400 text-sm font-mono max-w-2xl mx-auto">
+                        Reveal mysterious campus snippets. Click to flip. Opened cards are burned forever.
+                    </p>
+                </div>
+
+                <!-- Lore Drop Machine Grid (4x5) -->
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 w-full max-w-5xl">
+                    <script>
+                        const loreDrops = [
+                            "Something happened at 2 AM.",
+                            "One call changed everything.",
+                            "Nobody saw it coming.",
+                            "Powered by caffeine and bad decisions.",
+                            "It started with opening one door.",
+                            "Ten minutes before disaster.",
+                            "This was supposed to stay secret.",
+                            "Everyone was acting normal.",
+                            "It escalated quickly.",
+                            "The seniors warned us.",
+                            "We should've studied.",
+                            "Wrong place. Right people.",
+                            "Nobody talks about that day.",
+                            "There's a photo nobody can explain.",
+                            "Everything changed after that night.",
+                            "It became campus legend.",
+                            "That wasn't part of the plan.",
+                            "In hindsight, this was a terrible idea.",
+                            "The message arrived at the worst time.",
+                            "And that's how the chaos began."
+                        ];
+
+                        loreDrops.forEach((lore, index) => {
+                            const num = String(index + 1).padStart(2, '0');
+                            document.write(`
+                                <div class="perspective-1000 w-full h-32 md:h-36 cursor-pointer" onclick="flipLoreCard(this, ${index})">
+                                    <div class="lore-card-inner relative w-full h-full transition-transform duration-700 transform-style-3d hover:shadow-[0_0_15px_#ff007f33]">
+                                        <!-- FRONT: Numbered Cyber Cover -->
+                                        <div class="absolute inset-0 glass-card bg-gradient-to-b from-[#180e29] to-[#0c0515] rounded-xl flex flex-col items-center justify-center border-cyber-pink/20 hover:border-cyber-pink backface-hidden">
+                                            <div class="absolute top-2 left-2 text-[8px] font-mono text-cyber-pink/40 tracking-wider">DATABASE</div>
+                                            <span class="text-3xl font-black font-display text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500 hover:scale-110 transition-transform">${num}</span>
+                                            <div class="absolute bottom-2 text-[9px] font-mono text-gray-500 flex items-center gap-1"><i class="ph ph-lock-key"></i> SECURE</div>
+                                        </div>
+                                        <!-- BACK: Lore Drop Sentence -->
+                                        <div class="absolute inset-0 glass-card bg-[#280518] rounded-xl flex items-center justify-center p-4 text-center rotate-y-180 border-cyber-pink backface-hidden shadow-[inset_0_0_15px_rgba(255,0,127,0.3)]">
+                                            <p class="font-display font-medium text-xs md:text-sm text-cyber-pink font-semibold leading-snug">${lore}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                        });
+                    </script>
+                </div>
+
+                <!-- Reset Lore Cards button -->
+                <button onclick="resetLoreCards()" class="mt-4 px-6 py-2 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-gray-400 hover:text-white hover:bg-white/10 transition-all">
+                    <i class="ph ph-arrows-counter-clockwise"></i> RESET ACCESS LOGS
+                </button>
+
+            </div>
+        </section>
+
+        <!-- 6. SECTION: CHAOS WHEEL -->
+        <section id="wheel-section" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col items-center space-y-10">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-purple font-mono text-sm tracking-widest uppercase">SONIC RNG</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">CHAOS WHEEL</h2>
+                    <p class="text-gray-400 text-sm font-mono">Spin to inject a wild modifier stage into your track</p>
+                </div>
+
+                <!-- Wheel Structure -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-12 w-full max-w-3xl">
+                    <!-- Spinning Wheel Canvas container -->
+                    <div class="relative w-[340px] h-[340px] md:w-[400px] md:h-[400px] flex items-center justify-center">
+                        <!-- Neon Ring Border -->
+                        <div class="absolute inset-0 rounded-full border-4 border-cyber-purple shadow-[0_0_30px_#9d4edd] animate-pulse pointer-events-none z-10"></div>
+                        <!-- Canvas -->
+                        <canvas id="wheel-canvas" width="400" height="400" class="w-full h-full transform transition-transform z-0"></canvas>
+                        <!-- Pointer Arrow -->
+                        <div class="absolute top-[-10px] left-[50%] transform -translate-x-[50%] z-20">
+                            <div class="w-0 h-0 border-l-[15px] border-l-transparent border-r-[15px] border-r-transparent border-t-[25px] border-t-cyber-pink drop-shadow-[0_0_8px_#ff007f]"></div>
+                        </div>
+                        <!-- Center Hub Button -->
+                        <button id="spin-btn" onclick="spinWheel()" class="absolute w-20 h-20 rounded-full bg-cyber-black border-2 border-cyber-cyan hover:border-cyber-pink text-white flex flex-col items-center justify-center shadow-[0_0_15px_#00f3ff] hover:shadow-[0_0_20px_#ff007f] hover:scale-105 transition-all z-20">
+                            <span class="font-display font-black text-xs tracking-tighter uppercase leading-none">SPIN</span>
+                            <span class="text-[10px] font-mono text-cyber-cyan mt-1">THE WHEEL</span>
+                        </button>
+                    </div>
+
+                    <!-- Spin details and logs -->
+                    <div class="flex-1 w-full max-w-sm space-y-6">
+                        <div class="glass-card p-6 rounded-2xl border-cyber-purple/20 space-y-4 text-center md:text-left">
+                            <div class="space-y-1">
+                                <h3 class="font-display font-bold text-xl text-white">SPIN MODIFIERS</h3>
+                                <p class="text-xs text-gray-400">The wheel selects a challenge for tonight's performance.</p>
+                            </div>
+
+                            <!-- Outcomes display card -->
+                            <div class="p-6 rounded-xl bg-black/40 border border-white/5 flex flex-col items-center justify-center min-h-[120px] relative overflow-hidden">
+                                <div id="wheel-result-title" class="font-mono text-xs text-gray-500 tracking-wider mb-2">READY TO SPIN</div>
+                                <div id="wheel-result-val" class="font-display font-black text-2xl md:text-3xl text-gray-400 text-center tracking-wide leading-tight">PUSH TRIGGER</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 7. SECTION: JUDGING PANEL -->
+        <section id="judging" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/90 border-t border-white/5">
+            <div class="max-w-4xl w-full flex flex-col space-y-10">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-yellow font-mono text-sm tracking-widest uppercase">THE DECISION</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">JUDGING PANEL</h2>
+                    <p class="text-gray-400 text-sm font-mono">Interactive stats deck. Click stars to rate and recalculate score.</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="glass-card p-8 md:p-12 rounded-3xl border-cyber-yellow/20 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 border-t border-r border-cyber-yellow/20 pointer-events-none"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Left Columns: Star inputs -->
+                        <div class="space-y-6">
+                            <!-- Metric Row 1 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Creativity</span>
+                                    <span class="text-cyber-pink font-bold" id="score-val-creativity">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-cyber-pink" id="stars-creativity">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('creativity', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('creativity', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('creativity', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('creativity', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('creativity', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-cyber-pink rounded-full transition-all duration-300 shadow-[0_0_10px_#ff007f]" id="bar-creativity" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Row 2 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Theme Execution</span>
+                                    <span class="text-cyber-cyan font-bold" id="score-val-theme">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-cyber-cyan" id="stars-theme">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('theme', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('theme', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('theme', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('theme', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('theme', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-cyber-cyan rounded-full transition-all duration-300 shadow-[0_0_10px_#00f3ff]" id="bar-theme" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Row 3 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Lyria Usage</span>
+                                    <span class="text-cyber-purple font-bold" id="score-val-lyria">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-cyber-purple" id="stars-lyria">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lyria', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lyria', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lyria', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lyria', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lyria', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-cyber-purple rounded-full transition-all duration-300 shadow-[0_0_10px_#9d4edd]" id="bar-lyria" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Row 4 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Band Identity</span>
+                                    <span class="text-cyber-yellow font-bold" id="score-val-identity">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-cyber-yellow" id="stars-identity">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('identity', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('identity', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('identity', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('identity', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('identity', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-cyber-yellow rounded-full transition-all duration-300 shadow-[0_0_10px_#facc15]" id="bar-identity" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Row 5 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Presentation</span>
+                                    <span class="text-cyber-emerald font-bold" id="score-val-presentation">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-cyber-emerald" id="stars-presentation">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('presentation', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('presentation', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('presentation', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('presentation', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('presentation', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-cyber-emerald rounded-full transition-all duration-300 shadow-[0_0_10px_#00ffaa]" id="bar-presentation" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Row 6 -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-sm font-mono">
+                                    <span class="text-gray-200">Lore Drop Integration</span>
+                                    <span class="text-white font-bold" id="score-val-lore">5/5 Stars</span>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex gap-2 text-2xl text-white" id="stars-lore">
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lore', 1)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lore', 2)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lore', 3)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lore', 4)"></i>
+                                        <i class="ph-fill ph-star cursor-pointer hover:scale-110" onclick="setMetricScore('lore', 5)"></i>
+                                    </div>
+                                    <div class="h-2 flex-1 bg-cyber-black rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-white rounded-full transition-all duration-300 shadow-[0_0_10px_#ffffff]" id="bar-lore" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Final dynamic visual score -->
+                        <div class="flex flex-col items-center justify-center p-8 bg-black/40 rounded-2xl border border-white/5 text-center space-y-4">
+                            <div class="font-mono text-xs text-cyber-yellow tracking-widest uppercase">AGGREGATED SOUNDSCORE</div>
+                            
+                            <div class="relative w-48 h-48 flex items-center justify-center">
+                                <!-- Radial neon backdrop glow -->
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-cyber-pink to-cyber-cyan filter blur-2xl opacity-20 animate-pulse"></div>
+                                <!-- Border Ring -->
+                                <svg class="w-full h-full transform -rotate-90">
+                                    <circle cx="96" cy="96" r="80" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent"></circle>
+                                    <circle id="radial-score-ring" cx="96" cy="96" r="80" stroke="#00f3ff" stroke-width="8" stroke-dasharray="502" stroke-dashoffset="0" fill="transparent" class="transition-all duration-500" style="filter: drop-shadow(0 0 8px #00f3ff);"></circle>
+                                </svg>
+                                <!-- Score display -->
+                                <div class="absolute flex flex-col items-center">
+                                    <span class="text-5xl font-black font-display text-white" id="xp-total-text">60</span>
+                                    <span class="text-[10px] font-mono text-cyber-cyan tracking-wider uppercase font-bold">TOTAL XP</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-gray-400 font-mono tracking-wide">
+                                MAXIMUM CEILING: <span class="text-cyber-yellow">60 XP</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 8. SECTION: ACHIEVEMENTS -->
+        <section id="achievements" class="snap-section min-h-screen w-full flex flex-col justify-center items-center px-6 py-24 relative bg-cyber-black/80 border-t border-white/5">
+            <div class="max-w-6xl w-full flex flex-col space-y-12">
+                
+                <div class="text-center space-y-2">
+                    <p class="text-cyber-pink font-mono text-sm tracking-widest uppercase">HALL OF FAME</p>
+                    <h2 class="text-4xl md:text-5xl font-black font-display tracking-tight text-white uppercase">ACHIEVEMENTS</h2>
+                </div>
+
+                <!-- Glowing Grid of Badges -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                    <!-- Badge 1 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-yellow/40 shadow-[0_0_15px_rgba(250,204,21,0.1)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🏆</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Champion Band</h3>
+                            <p class="text-[10px] text-gray-400">Total sonic dominance</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 2 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-white/10 group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🥈</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Runner-Up</h3>
+                            <p class="text-[10px] text-gray-400">Valiant sonic effort</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 3 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-white/10 group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🥉</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Third Place</h3>
+                            <p class="text-[10px] text-gray-400">Ranked placement</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 4 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-pink/40 shadow-[0_0_15px_rgba(255,0,127,0.1)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">😂</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Funniest Song</h3>
+                            <p class="text-[10px] text-gray-400">Top canteen banter lyrics</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 5 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-purple/40 shadow-[0_0_15px_rgba(157,78,221,0.1)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">❤️</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Best Lyrics</h3>
+                            <p class="text-[10px] text-gray-400">Relatable crush narrative</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 6 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-white/10 group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🌍</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Best Multilingual</h3>
+                            <p class="text-[10px] text-gray-400">Global language overlay</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 7 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-cyan/40 shadow-[0_0_15px_rgba(0,243,255,0.1)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🤖</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Best AI Usage</h3>
+                            <p class="text-[10px] text-gray-400">Lyria prompts masterclass</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 8 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-white/10 group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">🎤</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Best Presentation</h3>
+                            <p class="text-[10px] text-gray-400">Stunning pitch deck design</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 9 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-emerald/40 shadow-[0_0_15px_rgba(0,255,170,0.1)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">⚡</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Crowd Favourite</h3>
+                            <p class="text-[10px] text-gray-400">Maximum audience noise</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge 10 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center space-y-3 hover:scale-105 border-cyber-purple/40 shadow-[0_0_15px_rgba(157,78,221,0.15)] group cursor-pointer" onclick="cyberSynth.playSuccess()">
+                        <div class="text-4xl group-hover:scale-110 transition-transform">👑</div>
+                        <div class="space-y-1">
+                            <h3 class="font-display font-bold text-sm text-white">Master of Chaos</h3>
+                            <p class="text-[10px] text-gray-400">Worst decisions layout</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 9. FINAL SCREEN -->
+        <section id="final" class="snap-section min-h-screen w-full flex flex-col justify-between items-center px-6 py-20 relative bg-cyber-black overflow-hidden border-t border-white/5">
+            <div></div>
+
+            <div class="max-w-4xl text-center flex flex-col items-center space-y-12">
+                <div class="space-y-6">
+                    <p class="text-lg md:text-2xl font-display font-light text-gray-400 tracking-wide">
+                        Imagine hearing your song at your college farewell.
+                    </p>
+                    <p class="text-2xl md:text-4xl font-display font-semibold text-white tracking-tight">
+                        Would everyone scream the lyrics?
+                    </p>
+                </div>
+
+                <div class="space-y-3 py-6">
+                    <h3 class="text-4xl md:text-6xl font-black font-display tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-cyber-purple to-cyber-pink">
+                        CREATE. COLLABORATE. AMPLIFY.
+                    </h3>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="text-5xl md:text-7xl font-black font-display tracking-tight text-white neon-text-pink">
+                        🎸 BATTLE OF BANDS
+                    </h2>
+                    <p class="text-cyber-cyan font-mono tracking-widest text-sm uppercase">AI just joined the band.</p>
+                </div>
+
+                <!-- Scrolling back up action -->
+                <a href="#landing" onclick="cyberSynth.playSuccess()" class="mt-8 px-6 py-3 rounded-xl border border-white/10 hover:border-cyber-cyan/50 text-xs font-mono tracking-widest text-gray-400 hover:text-white uppercase transition-all flex items-center gap-2">
+                    <i class="ph ph-arrow-up"></i> BACK TO LANDING
+                </a>
+            </div>
+
+            <!-- Footer info -->
+            <div class="w-full max-w-7xl flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-mono text-gray-500">
+                <span>© 2026 LYRIA SONIC ENGINE. ALL SYSTEMS OPERATIONAL.</span>
+                <span class="text-cyber-pink">STAY CHAOTIC.</span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- AUDIO SYNTHESIS ENGINE -->
+    <script>
+        class CyberSynthEngine {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            playClick() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1000, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.08);
+                
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+            playHover() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(250, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime + 0.04);
+                
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+            playTick() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(650, this.ctx.currentTime);
+                
+                gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.03);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.03);
+            }
+            playLoreFlip() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(900, this.ctx.currentTime + 0.3);
+                
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc2.frequency.exponentialRampToValueAtTime(450, this.ctx.currentTime + 0.3);
+                
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+                
+                osc.start();
+                osc2.start();
+                osc.stop(this.ctx.currentTime + 0.3);
+                osc2.stop(this.ctx.currentTime + 0.3);
+            }
+            playSuccess() {
+                this.init();
+                const time = this.ctx.currentTime;
+                const playNote = (freq, start, duration) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    
+                    gain.gain.setValueAtTime(0.08, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                    
+                    osc.start(start);
+                    osc.stop(start + duration);
+                };
+                // Major chords sweep
+                playNote(523.25, time, 0.3); // C5
+                playNote(659.25, time + 0.06, 0.3); // E5
+                playNote(783.99, time + 0.12, 0.3); // G5
+                playNote(1046.50, time + 0.18, 0.5); // C6
+            }
+            playSubDrop() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(25, this.ctx.currentTime + 1.5);
+                
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.5);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 1.5);
+            }
+        }
+
+        const cyberSynth = new CyberSynthEngine();
+        
+        // Touch interaction fallback to resume audio context
+        window.addEventListener('click', () => {
+            if(cyberSynth.ctx && cyberSynth.ctx.state === 'suspended') {
+                cyberSynth.ctx.resume();
+            }
+        });
+    </script>
+
+    <!-- FLOATING CANVAS PARTICLES SCRIPT -->
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const particleCount = 45;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.color = Math.random() > 0.5 ? '#ff007f' : (Math.random() > 0.5 ? '#00f3ff' : '#9d4edd');
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connecting lines
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 150) {
+                        ctx.strokeStyle = `rgba(157, 78, 221, ${0.15 * (1 - dist / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBackground);
+        }
+        animateBackground();
+    </script>
+
+    <!-- QUEST OBJECTIVES LOGIC -->
+    <script>
+        function toggleQuestItem() {
+            cyberSynth.playClick();
+            
+            const q1 = document.getElementById('quest-item-1').checked;
+            const q2 = document.getElementById('quest-item-2').checked;
+            const q3 = document.getElementById('quest-item-3').checked;
+            const q4 = document.getElementById('quest-item-4').checked;
+            const q5 = document.getElementById('quest-item-5').checked;
+
+            let checkedCount = 0;
+            if (q1) checkedCount++;
+            if (q2) checkedCount++;
+            if (q3) checkedCount++;
+            if (q4) checkedCount++;
+            if (q5) checkedCount++;
+
+            const pct = Math.round((checkedCount / 5) * 100);
+            
+            document.getElementById('quest-progress-txt').innerText = `${pct}% Complete`;
+            document.getElementById('quest-progress-fill').style.width = `${pct}%`;
+
+            const alertBox = document.getElementById('quest-alert');
+            if (checkedCount === 5) {
+                alertBox.classList.remove('hidden');
+                cyberSynth.playSuccess();
+                confetti({
+                    particleCount: 100,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+    </script>
+
+    <!-- LORE DROP GRID LOGIC -->
+    <script>
+        function flipLoreCard(element, index) {
+            const innerCard = element.querySelector('.lore-card-inner');
+            if (!innerCard.classList.contains('rotate-y-180')) {
+                // Play flip sound
+                cyberSynth.playLoreFlip();
+                // 3D Flip
+                innerCard.classList.add('rotate-y-180');
+                // Lock the card visually and behaviorally
+                element.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    element.classList.add('opacity-70');
+                    element.style.border = '1px solid rgba(0, 243, 255, 0.4)';
+                }, 300);
+            }
+        }
+
+        function resetLoreCards() {
+            cyberSynth.playSuccess();
+            const cards = document.querySelectorAll('.perspective-1000');
+            cards.forEach(card => {
+                const inner = card.querySelector('.lore-card-inner');
+                inner.classList.remove('rotate-y-180');
+                card.style.pointerEvents = 'auto';
+                card.classList.remove('opacity-70');
+                card.style.border = 'none';
+            });
+        }
+    </script>
+
+    <!-- CHAOS WHEEL CANVAS DRAW & PHYSICAL SPIN LOGIC -->
+    <script>
+        const wheelCanvas = document.getElementById('wheel-canvas');
+        const wheelCtx = wheelCanvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const resultTitle = document.getElementById('wheel-result-title');
+        const resultVal = document.getElementById('wheel-result-val');
+
+        const sectors = [
+            { label: "🎤 Crowd Chant", color: "#ff007f" },
+            { label: "😂 Meme Reference", color: "#9d4edd" },
+            { label: "🌎 Unexpected Language", color: "#00f3ff" },
+            { label: "🔥 Beat Drop", color: "#00ffaa" },
+            { label: "🎬 Trailer Voice", color: "#facc15" },
+            { label: "⭐ Hero Moment", color: "#3b82f6" },
+            { label: "💥 Dramatic Intro", color: "#ec4899" }
+        ];
+
+        const numSectors = sectors.length;
+        const arc = Math.PI * 2 / numSectors;
+
+        let currentAngle = 0;
+        let isSpinning = false;
+        let velocity = 0;
+        const friction = 0.985; // Deceleration damping factor
+        let lastTickedSector = -1;
+
+        // Draw static wheel once on init
+        function drawWheel() {
+            const centerX = wheelCanvas.width / 2;
+            const centerY = wheelCanvas.height / 2;
+            const radius = centerX - 10;
+
+            wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+
+            sectors.forEach((sec, idx) => {
+                const angle = currentAngle + idx * arc;
+                
+                // Draw Sector Arc
+                wheelCtx.fillStyle = sec.color;
+                wheelCtx.beginPath();
+                wheelCtx.moveTo(centerX, centerY);
+                wheelCtx.arc(centerX, centerY, radius, angle, angle + arc);
+                wheelCtx.closePath();
+                wheelCtx.fill();
+
+                // Draw Text
+                wheelCtx.save();
+                wheelCtx.translate(centerX, centerY);
+                wheelCtx.rotate(angle + arc / 2);
+                
+                wheelCtx.textAlign = "right";
+                wheelCtx.fillStyle = "#030008";
+                wheelCtx.font = "bold 13px 'Space Grotesk'";
+                wheelCtx.shadowBlur = 4;
+                wheelCtx.shadowColor = "rgba(0,0,0,0.5)";
+                
+                // Draw Text along radial radius
+                wheelCtx.fillText(sec.label, radius - 20, 5);
+                wheelCtx.restore();
+            });
+
+            // Draw Inner Hub ring
+            wheelCtx.fillStyle = "#030008";
+            wheelCtx.beginPath();
+            wheelCtx.arc(centerX, centerY, 50, 0, Math.PI * 2);
+            wheelCtx.fill();
+            wheelCtx.lineWidth = 3;
+            wheelCtx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+            wheelCtx.stroke();
+        }
+
+        drawWheel();
+
+        function spinWheel() {
+            if (isSpinning) return;
+            cyberSynth.playSubDrop();
+            
+            // Set random fast angular speed
+            velocity = Math.random() * 0.4 + 0.35; // rad per frame (approx 20-25 rad/sec)
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.style.opacity = "0.5";
+
+            resultTitle.innerText = "SPINNING...";
+            resultTitle.classList.add('animate-pulse');
+            resultVal.innerText = "HOLD ON...";
+            resultVal.classList.remove('text-cyber-cyan', 'text-cyber-pink', 'text-cyber-yellow', 'text-cyber-emerald', 'text-cyber-purple');
+
+            requestAnimationFrame(updateSpin);
+        }
+
+        function updateSpin() {
+            if (!isSpinning) return;
+
+            currentAngle += velocity;
+            velocity *= friction;
+
+            // Compute ticker boundary collisions
+            // Arrow is at the top (angle: -Math.PI / 2)
+            const arrowAngle = -Math.PI / 2;
+            let relativeAngle = arrowAngle - currentAngle;
+            // Normalize relative angle
+            relativeAngle = (relativeAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const winningIdx = Math.floor(relativeAngle / arc);
+
+            if (winningIdx !== lastTickedSector) {
+                cyberSynth.playTick();
+                lastTickedSector = winningIdx;
+            }
+
+            drawWheel();
+
+            if (velocity < 0.001) {
+                // Stopped spinning
+                isSpinning = false;
+                velocity = 0;
+                spinBtn.disabled = false;
+                spinBtn.style.opacity = "1";
+
+                // Final Winner calculation
+                const finalIdx = winningIdx % numSectors;
+                const winner = sectors[finalIdx];
+
+                // Play celebration sounds & confetti
+                cyberSynth.playSuccess();
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+
+                // Display UI changes
+                resultTitle.innerText = "SELECTED MODIFIER";
+                resultTitle.classList.remove('animate-pulse');
+                resultVal.innerText = winner.label;
+                resultVal.style.color = winner.color;
+            } else {
+                requestAnimationFrame(updateSpin);
+            }
+        }
+    </script>
+
+    <!-- JUDGING METRICS INTERACTIVE LOGIC -->
+    <script>
+        const scores = {
+            creativity: 5,
+            theme: 5,
+            lyria: 5,
+            identity: 5,
+            presentation: 5,
+            lore: 5
+        };
+
+        function setMetricScore(metric, stars) {
+            cyberSynth.playClick();
+            scores[metric] = stars;
+
+            // Update Star UI
+            const starsContainer = document.getElementById(`stars-${metric}`);
+            const starsChildren = starsContainer.children;
+            for (let i = 0; i < 5; i++) {
+                if (i < stars) {
+                    starsChildren[i].className = "ph-fill ph-star cursor-pointer hover:scale-110";
+                } else {
+                    starsChildren[i].className = "ph ph-star cursor-pointer hover:scale-110 opacity-40";
+                }
+            }
+
+            // Update Text value
+            document.getElementById(`score-val-${metric}`).innerText = `${stars}/5 Stars`;
+
+            // Update individual progress bar
+            const bar = document.getElementById(`bar-${metric}`);
+            bar.style.width = `${(stars / 5) * 100}%`;
+
+            // Recalculate Aggregated XP
+            recalculateAggregatedScore();
+        }
+
+        function recalculateAggregatedScore() {
+            const totalStars = scores.creativity + scores.theme + scores.lyria + scores.identity + scores.presentation + scores.lore;
+            // Max stars = 30. Max XP = 60 XP. Thus, XP = totalStars * 2.
+            const totalXP = totalStars * 2;
+
+            document.getElementById('xp-total-text').innerText = totalXP;
+
+            // Update radial DashOffset
+            // Circumference of radius 80 = 2 * Math.PI * 80 = 502.65
+            const circleOffset = 502 - (502 * (totalXP / 60));
+            document.getElementById('radial-score-ring').style.strokeDashoffset = circleOffset;
+        }
+
+        // Set initial DashOffset circle
+        recalculateAggregatedScore();
+
+        // Carousel Slider logic
+        let currentSlide = 0;
+        const totalSlides = 3;
+        function slideCarousel(direction) {
+            cyberSynth.playClick();
+            currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+        function goToSlide(slideIndex) {
+            cyberSynth.playClick();
+            currentSlide = slideIndex;
+            updateCarousel();
+        }
+        function updateCarousel() {
+            const track = document.getElementById('carousel-track');
+            if (track) {
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }
+            
+            const indicatorsContainer = document.getElementById('carousel-indicators');
+            if (indicatorsContainer) {
+                const indicators = indicatorsContainer.children;
+                for(let i=0; i<totalSlides; i++) {
+                    if(i === currentSlide) {
+                        indicators[i].classList.remove('bg-white/30');
+                        indicators[i].classList.add('bg-white');
+                    } else {
+                        indicators[i].classList.remove('bg-white');
+                        indicators[i].classList.add('bg-white/30');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
